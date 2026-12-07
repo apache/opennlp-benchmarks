@@ -1,0 +1,62 @@
+## Licensed under the terms of http://www.apache.org/licenses/LICENSE-2.0
+
+## See https://s.apache.org/asfyaml
+
+github:
+  description: "Apache OpenNLP Benchmarks"
+  homepage: https://opennlp.apache.org/
+  features:
+    # GitHub Issues tracks the benchmarks; questions and proposals go to the
+    # discussions of apache/opennlp. Design decisions stay on the dev list.
+    issues: true
+    discussions: false
+    wiki: false
+    projects: false
+  protected_branches:
+    # Prevent force pushes to the primary branch.
+    # `asf-allowlist-check` is the job in .github/workflows/allowlist-check.yml and
+    # must match the job name there; it blocks merges that reference a GitHub Action
+    # not on the ASF allowlist. `build` is the job in .github/workflows/build.yml.
+    main:
+      required_pull_request_reviews:
+        dismiss_stale_reviews: false
+        require_code_owner_reviews: false
+        required_approving_review_count: 1
+      required_status_checks:
+        contexts:
+          - asf-allowlist-check
+          - build
+  custom_subjects:
+    new_pr: "[PR] {title} ({repository})"
+    close_pr: "Re: [PR] {title} ({repository})"
+    comment_pr: "Re: [PR] {title} ({repository})"
+    diffcomment: "Re: [PR] {title} ({repository})"
+    merge_pr: "Re: [PR] {title} ({repository})"
+    new_issue: "[I] {title} ({repository})"
+    comment_issue: "Re: [I] {title} ({repository})"
+    close_issue: "Re: [I] {title} ({repository})"
+    catchall: "[GH] {title} ({repository})"
+    new_discussion: "[D] {title} ({repository})"
+    edit_discussion: "Re: [D] {title} ({repository})"
+    close_discussion: "Re: [D] {title} ({repository})"
+    close_discussion_with_comment: "Re: [D] {title} ({repository})"
+    reopen_discussion: "Re: [D] {title} ({repository})"
+    new_comment_discussion: "Re: [D] {title} ({repository})"
+    edit_comment_discussion: "Re: [D] {title} ({repository})"
+    delete_comment_discussion: "Re: [D] {title} ({repository})"
+  labels:
+    - apache
+    - opennlp
+    - nlp
+    - languagetechnology
+    - textprocessing
+    - compling
+    - benchmarks
+    - jmh
+
+notifications:
+  jobs: commits@opennlp.apache.org
+  commits: commits@opennlp.apache.org
+  issues: commits@opennlp.apache.org
+  pullrequests: commits@opennlp.apache.org
+  discussions: commits@opennlp.apache.org
