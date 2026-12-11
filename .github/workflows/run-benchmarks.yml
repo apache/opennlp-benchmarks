@@ -1,0 +1,59 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Run benchmarks
+
+# A short, filtered run on demand. Full benchmark runs belong on Apache Jenkins, see README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      opennlp-version:
+        description: "OpenNLP version to benchmark, a release or a snapshot such as 3.0.1-SNAPSHOT"
+        required: true
+        default: "3.0.0"
+      benchmarks:
+        description: "JMH benchmark filter, a regular expression over benchmark names"
+        required: true
+        default: "TokenizerMEBenchmark"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build
+        env:
+          OPENNLP_VERSION: ${{ inputs.opennlp-version }}
+        run: ./mvnw -B -ntp -V package -Dapache.snapshots "-Dopennlp.version=$OPENNLP_VERSION"
+      - name: Run
+        env:
+          BENCHMARKS: ${{ inputs.benchmarks }}
+        run: >
+          java -jar opennlp-runtime-benchmarks/target/benchmarks.jar "$BENCHMARKS"
+          -f 1 -wi 2 -w 5s -i 3 -r 5s -rf json -rff jmh-result.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jmh-result-${{ inputs.opennlp-version }}
+          path: jmh-result.json
